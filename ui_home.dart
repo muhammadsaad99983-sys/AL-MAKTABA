@@ -37,7 +37,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   int tab = 1;
-  final Set<int> opened = <int>{2};
+  final Set<int> opened = <int>{1};
 
   @override
   void initState() {
