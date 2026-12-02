@@ -4,6 +4,7 @@ import 'config.dart';
 import 'i18n.dart';
 import 'prayer.dart';
 import 'settings.dart';
+import 'ui_alarm.dart';
 import 'state.dart';
 import 'ui_home.dart';
 import 'userdata.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
   }
   try {
     await prayer.load();
+    PrayerAlarms.reschedule().catchError((_) {});
   } catch (e) {
     problems.writeln('prayer: $e');
   }

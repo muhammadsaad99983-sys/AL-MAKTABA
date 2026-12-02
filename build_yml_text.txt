@@ -58,6 +58,7 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <application#' "$MANIFEST"
           grep -q 'android.permission.ACCESS_FINE_LOCATION' "$MANIFEST" || { echo "ERROR: location permission was not added"; exit 1; }
           grep -q 'android.permission.INTERNET' "$MANIFEST" || { echo "ERROR: INTERNET permission was not added"; exit 1; }
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' "$MANIFEST"
 
           # Lets other apps (WhatsApp, Files, browser) share a PDF to this app.
           python3 - "$MANIFEST" <<'PYEOF'
@@ -103,6 +104,15 @@ jobs:
           fi
           PKG=$(grep -m1 '^package ' "$MA")
           { echo "$PKG"; echo; cat main_activity_body.kt.txt; } > "$MA"
+          python3 - "$MANIFEST" "$MA" <<'PYEOF'
+          import sys
+          m, ma = sys.argv[1], sys.argv[2]
+          pkg = open(ma, encoding='utf8').readline().strip()[len('package '):].strip().rstrip(';')
+          s = open(m, encoding='utf8').read()
+          s = s.replace('</application>', '<receiver android:name="%s.AlarmReceiver" android:exported="false"/>\n    </application>' % pkg, 1)
+          open(m, 'w', encoding='utf8').write(s)
+          PYEOF
+          grep -q 'AlarmReceiver' "$MANIFEST" || { echo "ERROR: alarm receiver was not added"; exit 1; }
 
           echo "--- project ready ---"
           ls lib

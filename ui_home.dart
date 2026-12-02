@@ -9,6 +9,7 @@ import 'models.dart';
 import 'nav.dart';
 import 'state.dart';
 import 'ui_ask.dart';
+import 'ui_alarm.dart';
 import 'ui_books.dart';
 import 'ui_duas.dart';
 import 'ui_feedback.dart';
@@ -253,6 +254,9 @@ class HomeTab extends StatelessWidget {
                     grid(main),
                     const SectionTitle('میرا مکتبہ'),
                     grid(mine, offset: 9),
+                    const SizedBox(height: 16),
+                    const PrayerFolderCard(),
+                    const SizedBox(height: 10),
                     if (nothing && lib.loading)
                       const Padding(
                         padding: EdgeInsets.all(40),
@@ -409,28 +413,27 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 104),
+      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 8, 20, 20),
       clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFF117A63), Color(0xFF073B30)],
+          colors: <Color>[Color(0xFFFFE27A), Color(0xFFF5C518)],
         ),
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(30),
           bottomRight: Radius.circular(30),
         ),
       ),
-      child: Stack(
+      child: Column(
         children: <Widget>[
-          const Positioned(left: 0, right: 0, bottom: 0, height: 96, child: KaabaScene(opacity: 1.0)),
           Column(
         children: <Widget>[
           Row(
             children: <Widget>[
               IconButton(
-                icon: const Icon(Icons.settings, color: Colors.white),
+                icon: const Icon(Icons.settings, color: Color(0xFF2B1D00)),
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
@@ -441,7 +444,7 @@ class _Header extends StatelessWidget {
                 icon: Badge(
                   isLabelVisible: unread > 0,
                   label: Text('$unread'),
-                  child: const Icon(Icons.notifications_none, color: Colors.white),
+                  child: const Icon(Icons.notifications_none, color: Color(0xFF2B1D00)),
                 ),
                 onPressed: () => Navigator.push(
                   context,
@@ -452,7 +455,7 @@ class _Header extends StatelessWidget {
           ),
           const Text(
             'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
-            style: TextStyle(color: Color(0xFFE8D39A), fontSize: 18, height: 1.8),
+            style: TextStyle(color: Color(0xFF6B4E00), fontSize: 18, height: 1.8),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -460,15 +463,17 @@ class _Header extends StatelessWidget {
               const Icon(Icons.wb_sunny, color: kGold, size: 32),
               const SizedBox(width: 10),
               const Text(
-                'اسلام 960',
-                style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold, height: 1.6),
+                'رجال الفجر',
+                style: TextStyle(color: Color(0xFF2B1D00), fontSize: 40, fontWeight: FontWeight.bold, height: 1.5),
               ),
             ],
           ),
           const Text(
             'اسلامی کتابوں اور مضامین کا مجموعہ',
-            style: TextStyle(color: Color(0xFFD7EBE4), fontSize: 14),
+            style: TextStyle(color: Color(0xFF4A3500), fontSize: 14),
           ),
+          const SizedBox(height: 12),
+          SizedBox(height: 130, child: KaabaScene(opacity: 1.0)),
           const SizedBox(height: 14),
           Material(
             color: kCardBg,
@@ -557,6 +562,16 @@ class _CategoryCard extends StatelessWidget {
 }
 
 
+/// Each learn tile: [background, text colour, icon colour].
+const Map<String, List<Color>> _kLearnColors = <String, List<Color>>{
+  'صبح': <Color>[Color(0xFF2E9E6E), Colors.white, Color(0xFFFFF3C4)],
+  'شام': <Color>[Color(0xFFF5C518), Color(0xFF3B2A00), Color(0xFF3B2A00)],
+  'نماز': <Color>[Color(0xFF111111), Colors.white, Color(0xFFE8B84A)],
+  'تسبیح': <Color>[Color(0xFFC62828), Colors.white, Color(0xFFFFE0E0)],
+  'نیند': <Color>[Color(0xFF1E5FD1), Colors.white, Color(0xFFBFD8FF)],
+  'بیداری': <Color>[Color(0xFF7B3FB8), Colors.white, Color(0xFFE3CCFF)],
+};
+
 class _LearnGrid extends StatelessWidget {
   final List<_Tile> items;
   const _LearnGrid({required this.items});
@@ -573,24 +588,25 @@ class _LearnGrid extends StatelessWidget {
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
         childAspectRatio: 1.6,
-        children: items
-            .map((_Tile t) => Material(
-                  color: const Color(0xFF16808A),
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: t.onTap,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(t.icon, color: const Color(0xFFFFE08A), size: 26),
-                        const SizedBox(height: 3),
-                        Text(t.label, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ),
-                ))
-            .toList(),
+        children: items.map((_Tile t) {
+          final List<Color> c = _kLearnColors[t.label] ?? const <Color>[Color(0xFF16808A), Colors.white, Color(0xFFFFE08A)];
+          return Material(
+            color: c[0],
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: t.onTap,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(t.icon, color: c[2], size: 26),
+                  const SizedBox(height: 3),
+                  Text(t.label, style: TextStyle(color: c[1], fontSize: 15, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

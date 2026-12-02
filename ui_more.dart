@@ -116,8 +116,8 @@ class MoreTab extends StatelessWidget {
                 _Tile(
                   icon: Icons.share,
                   title: 'دوسری ایپ سے شیئر کر کے شامل کریں',
-                  subtitle: 'WhatsApp / فائلز / براؤزر میں PDF کو شیئر کریں اور اسلام 960 چنیں',
-                  onTap: () => snack(context, 'کسی بھی ایپ میں PDF کھول کر Share دبائیں، پھر فہرست میں اسلام 960 چنیں'),
+                  subtitle: 'WhatsApp / فائلز / براؤزر میں PDF کو شیئر کریں اور رجال الفجر چنیں',
+                  onTap: () => snack(context, 'کسی بھی ایپ میں PDF کھول کر Share دبائیں، پھر فہرست میں رجال الفجر چنیں'),
                 ),
                 _Tile(
                   icon: Icons.campaign,
@@ -275,7 +275,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 12),
           Center(
             child: Text(
-              'اسلام 960',
+              'رجال الفجر',
               style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: kDark, height: 1.7),
             ),
           ),

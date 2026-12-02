@@ -1,5 +1,9 @@
 // More translations (Key = Urdu text shown in the app). Missing keys show Urdu.
 const Map<String, String> kEnExtra = <String, String>{
+  'پانچوں نمازوں کے اوقات اور الارم': 'All five prayer times and alarms',
+  'الارم بجنے کے لیے فون کی نوٹیفکیشن کی اجازت دیں۔': 'Allow notifications so the alarms can ring.',
+  'اجازت دیں': 'Allow',
+  'پہلے نماز کے اوقات میں شہر منتخب کریں۔': 'First choose a city in Prayer Times.',
   "نماز اور وضو کا طریقہ": "Prayer and wudu guide",
   "وضو کا طریقہ": "How to perform wudu",
   "نماز کا طریقہ (دو رکعت کی مثال)": "How to pray (example: two rakat)",
@@ -219,6 +223,10 @@ const Map<String, String> kEnExtra = <String, String>{
 };
 
 const Map<String, String> kArExtra = <String, String>{
+  'پانچوں نمازوں کے اوقات اور الارم': 'أوقات الصلوات الخمس والمنبهات',
+  'الارم بجنے کے لیے فون کی نوٹیفکیشن کی اجازت دیں۔': 'اسمح بالإشعارات حتى تعمل المنبهات.',
+  'اجازت دیں': 'سماح',
+  'پہلے نماز کے اوقات میں شہر منتخب کریں۔': 'اختر مدينة من مواقيت الصلاة أولاً.',
   'زکوٰۃ کیلکولیٹر': 'حاسبة الزكاة',
   'سونا (تولہ)': 'الذهب (تولة)',
   'چاندی (تولہ)': 'الفضة (تولة)',

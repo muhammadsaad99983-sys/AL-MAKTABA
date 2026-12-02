@@ -29,7 +29,7 @@ String postAsText(Post p) {
     b.writeln(meta.join(', '));
   }
   b.writeln();
-  b.write('— ${tr('اسلام 960')}');
+  b.write('— ${tr('رجال الفجر')}');
   return b.toString();
 }
 

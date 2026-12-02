@@ -68,7 +68,7 @@ class _NamesScreenState extends State<NamesScreen> {
 
   String _text(int i) {
     final List<String> n = kNames[i];
-    return '${i + 1}. ${n[0]}\n${n[2]}\n${n[1]} - ${n[3]}\n\n— ${tr('اسلام 960')}';
+    return '${i + 1}. ${n[0]}\n${n[2]}\n${n[1]} - ${n[3]}\n\n— ${tr('رجال الفجر')}';
   }
 
   void _jump(int i) {
