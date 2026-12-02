@@ -164,12 +164,9 @@ class HomeTab extends StatelessWidget {
 
         final List<_Tile> main = <_Tile>[
           _Tile(Icons.local_library, 'اسلامی کتب خانہ', () => onGoTo(0)),
-          _Tile(Icons.format_quote, 'کتبِ احادیث', () => onGoTo(1)),
           _Tile(Icons.volunteer_activism, 'دعائیں', () => _push(context, const DuasScreen())),
-          _Tile(Icons.explore, 'قبلہ نما', () => _push(context, const QiblaScreen())),
           _Tile(Icons.auto_awesome, 'اسمائے حسنیٰ', () => _push(context, const NamesScreen())),
           _Tile(Icons.calendar_month, 'اسلامی کیلنڈر', () => _push(context, const CalendarScreen())),
-          _Tile(Icons.gavel, 'فتاویٰ', () => _push(context, const KindScreen(kind: 'masla', title: 'فتاویٰ'))),
           _Tile(Icons.article, 'اسلامی مضامین', () => _push(context, const PostsTab())),
           _Tile(Icons.history_edu, 'اسلامی تاریخ', () {
             final LibCategory? c = lib.findCategory('tarikh');
@@ -184,8 +181,6 @@ class HomeTab extends StatelessWidget {
         final List<_Tile> mine = <_Tile>[
           _Tile(Icons.favorite, 'پسندیدہ', () => _push(context, const ListsScreen(recent: false))),
           _Tile(Icons.history, 'حالیہ مطالعہ', () => _push(context, const ListsScreen(recent: true))),
-          _Tile(Icons.download_done, 'ڈاؤنلوڈ شدہ کتابیں', () => _push(context, const DownloadsScreen())),
-          _Tile(Icons.notifications, 'اعلانات', () => _push(context, const NewsScreen()), badge: unread),
           _Tile(Icons.question_answer, 'سوال پوچھیں', () => _push(context, const AskScreen())),
           _Tile(Icons.feedback, 'شکایت / تجویز', () => _push(context, const FeedbackScreen())),
           _Tile(Icons.settings, 'سیٹنگز', () => _push(context, const SettingsScreen())),

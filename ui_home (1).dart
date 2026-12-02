@@ -3,9 +3,12 @@ import 'i18n.dart';
 import 'settings.dart';
 import 'ads.dart';
 import 'common.dart';
+import 'kaaba.dart';
+import 'ui_tracker.dart';
 import 'models.dart';
 import 'nav.dart';
 import 'state.dart';
+import 'ui_ask.dart';
 import 'ui_books.dart';
 import 'ui_duas.dart';
 import 'ui_feedback.dart';
@@ -161,12 +164,9 @@ class HomeTab extends StatelessWidget {
 
         final List<_Tile> main = <_Tile>[
           _Tile(Icons.local_library, 'اسلامی کتب خانہ', () => onGoTo(0)),
-          _Tile(Icons.format_quote, 'کتبِ احادیث', () => onGoTo(1)),
           _Tile(Icons.volunteer_activism, 'دعائیں', () => _push(context, const DuasScreen())),
-          _Tile(Icons.explore, 'قبلہ نما', () => _push(context, const QiblaScreen())),
           _Tile(Icons.auto_awesome, 'اسمائے حسنیٰ', () => _push(context, const NamesScreen())),
           _Tile(Icons.calendar_month, 'اسلامی کیلنڈر', () => _push(context, const CalendarScreen())),
-          _Tile(Icons.gavel, 'فتاویٰ', () => _push(context, const KindScreen(kind: 'masla', title: 'فتاویٰ'))),
           _Tile(Icons.article, 'اسلامی مضامین', () => _push(context, const PostsTab())),
           _Tile(Icons.history_edu, 'اسلامی تاریخ', () {
             final LibCategory? c = lib.findCategory('tarikh');
@@ -181,24 +181,24 @@ class HomeTab extends StatelessWidget {
         final List<_Tile> mine = <_Tile>[
           _Tile(Icons.favorite, 'پسندیدہ', () => _push(context, const ListsScreen(recent: false))),
           _Tile(Icons.history, 'حالیہ مطالعہ', () => _push(context, const ListsScreen(recent: true))),
-          _Tile(Icons.download_done, 'ڈاؤنلوڈ شدہ کتابیں', () => _push(context, const DownloadsScreen())),
-          _Tile(Icons.notifications, 'اعلانات', () => _push(context, const NewsScreen()), badge: unread),
+          _Tile(Icons.question_answer, 'سوال پوچھیں', () => _push(context, const AskScreen())),
           _Tile(Icons.feedback, 'شکایت / تجویز', () => _push(context, const FeedbackScreen())),
           _Tile(Icons.settings, 'سیٹنگز', () => _push(context, const SettingsScreen())),
         ];
         final double w = MediaQuery.of(context).size.width;
         final int cols = w > 700 ? 5 : (w > 480 ? 4 : 3);
 
-        Widget grid(List<_Tile> tiles) => GridView.count(
+        Widget grid(List<_Tile> tiles, {int offset = 0}) => GridView.count(
               crossAxisCount: cols,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
               childAspectRatio: 0.92,
-              children: tiles
-                  .map((_Tile t) => _HomeTile(tile: t, soon: soonLabels.contains(t.label)))
-                  .toList(),
+              children: <Widget>[
+                for (int i = 0; i < tiles.length; i++)
+                  _HomeTile(tile: tiles[i], soon: soonLabels.contains(tiles[i].label), index: offset + i),
+              ],
             );
 
         return RefreshIndicator(
@@ -231,6 +231,8 @@ class HomeTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     const PrayerCard(),
+                    const SizedBox(height: 10),
+                    const PrayerProgressChip(),
                     if (resume != null)
                       Builder(builder: (BuildContext context) {
                         final Book rb = resume!;
@@ -250,7 +252,7 @@ class HomeTab extends StatelessWidget {
                     const SectionTitle('اسلامی خزانہ'),
                     grid(main),
                     const SectionTitle('میرا مکتبہ'),
-                    grid(mine),
+                    grid(mine, offset: 9),
                     if (nothing && lib.loading)
                       const Padding(
                         padding: EdgeInsets.all(40),
@@ -291,15 +293,57 @@ class HomeTab extends StatelessWidget {
   }
 }
 
+/// Colourful picture for each tile (standard emoji, drawn by the phone).
+const Map<String, String> _kEmoji = <String, String>{
+  'اسلامی کتب خانہ': '\u{1F4DA}',
+  'کتبِ احادیث': '\u{1F4D6}',
+  'دعائیں': '\u{1F64F}',
+  'قبلہ نما': '\u{1F9ED}',
+  'اسمائے حسنیٰ': '\u2728',
+  'اسلامی کیلنڈر': '\u{1F4C5}',
+  'فتاویٰ': '\u2696\uFE0F',
+  'اسلامی مضامین': '\u{1F4DD}',
+  'اسلامی تاریخ': '\u{1F4DC}',
+  'پسندیدہ': '\u2764\uFE0F',
+  'حالیہ مطالعہ': '\u{1F558}',
+  'ڈاؤنلوڈ شدہ کتابیں': '\u{1F4E5}',
+  'اعلانات': '\u{1F4E2}',
+  'سوال پوچھیں': '\u2753',
+  'شکایت / تجویز': '\u{1F4AC}',
+  'سیٹنگز': '\u2699\uFE0F',
+};
+
+/// Every tile gets its own colour: [box, circle, icon].
+const List<List<Color>> _kTilePalette = <List<Color>>[
+  <Color>[Color(0xFFFFEB8A), Color(0xFFFFC933), Color(0xFF5A3B00)],
+  <Color>[Color(0xFFFFD1DC), Color(0xFFF06292), Color(0xFF5C0A2A)],
+  <Color>[Color(0xFFBBDEFB), Color(0xFF42A5F5), Color(0xFF0D2F57)],
+  <Color>[Color(0xFFC8F0D4), Color(0xFF3DBE72), Color(0xFF0A3D1F)],
+  <Color>[Color(0xFFFFD9B0), Color(0xFFFF9333), Color(0xFF5A2A00)],
+  <Color>[Color(0xFFE1D4FF), Color(0xFF9575CD), Color(0xFF2B1458)],
+  <Color>[Color(0xFFB8F0EA), Color(0xFF26B5A8), Color(0xFF04403B)],
+  <Color>[Color(0xFFFFC9C9), Color(0xFFEF5350), Color(0xFF5C0A0A)],
+  <Color>[Color(0xFFE6F5A8), Color(0xFF9CCC30), Color(0xFF2F4200)],
+  <Color>[Color(0xFFEBD3BE), Color(0xFFA67C52), Color(0xFF3A2410)],
+  <Color>[Color(0xFFCFE0FF), Color(0xFF5C7CFA), Color(0xFF14226B)],
+  <Color>[Color(0xFFF8C8F0), Color(0xFFD45CC9), Color(0xFF4D0A48)],
+];
+
 class _HomeTile extends StatelessWidget {
   final _Tile tile;
   final bool soon;
-  const _HomeTile({required this.tile, required this.soon});
+  final int index;
+  const _HomeTile({required this.tile, required this.soon, required this.index});
 
   @override
   Widget build(BuildContext context) {
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    final List<Color> pal = _kTilePalette[index % _kTilePalette.length];
+    final Color boxColor = dark ? Color.lerp(pal[1], Colors.black, 0.68)! : pal[0];
+    final Color circleColor = pal[1];
+    final Color iconColor = dark ? Colors.white : pal[2];
     return Material(
-      color: kCardBg,
+      color: boxColor,
       borderRadius: BorderRadius.circular(16),
       elevation: 0.6,
       child: InkWell(
@@ -316,14 +360,16 @@ class _HomeTile extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: <Widget>[
                     Container(
-                      width: 50,
-                      height: 50,
+                      width: 54,
+                      height: 54,
                       decoration: BoxDecoration(
-                        color: kLight,
+                        color: _kEmoji.containsKey(tile.label) ? Colors.white.withAlpha(dark ? 235 : 215) : circleColor,
                         shape: BoxShape.circle,
-                        border: Border.all(color: kGold.withAlpha(120)),
+                        border: Border.all(color: circleColor, width: 2),
                       ),
-                      child: Icon(tile.icon, color: kGreen, size: 26),
+                      child: _kEmoji.containsKey(tile.label)
+                          ? Center(child: Text(_kEmoji[tile.label]!, style: const TextStyle(fontSize: 28, height: 1.2)))
+                          : Icon(tile.icon, color: iconColor, size: 26),
                     ),
                     if (tile.badge > 0)
                       PositionedDirectional(
@@ -363,7 +409,8 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 22),
+      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 104),
+      clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -375,7 +422,10 @@ class _Header extends StatelessWidget {
           bottomRight: Radius.circular(30),
         ),
       ),
-      child: Column(
+      child: Stack(
+        children: <Widget>[
+          const Positioned(left: 0, right: 0, bottom: 0, height: 96, child: KaabaScene(opacity: 1.0)),
+          Column(
         children: <Widget>[
           Row(
             children: <Widget>[
@@ -448,6 +498,8 @@ class _Header extends StatelessWidget {
           ),
         ],
       ),
+        ],
+      ),
     );
   }
 }
@@ -505,6 +557,16 @@ class _CategoryCard extends StatelessWidget {
 }
 
 
+/// Each learn tile: [background, text colour, icon colour].
+const Map<String, List<Color>> _kLearnColors = <String, List<Color>>{
+  'صبح': <Color>[Color(0xFF2E9E6E), Colors.white, Color(0xFFFFF3C4)],
+  'شام': <Color>[Color(0xFFF5C518), Color(0xFF3B2A00), Color(0xFF3B2A00)],
+  'نماز': <Color>[Color(0xFF111111), Colors.white, Color(0xFFE8B84A)],
+  'تسبیح': <Color>[Color(0xFFC62828), Colors.white, Color(0xFFFFE0E0)],
+  'نیند': <Color>[Color(0xFF1E5FD1), Colors.white, Color(0xFFBFD8FF)],
+  'بیداری': <Color>[Color(0xFF7B3FB8), Colors.white, Color(0xFFE3CCFF)],
+};
+
 class _LearnGrid extends StatelessWidget {
   final List<_Tile> items;
   const _LearnGrid({required this.items});
@@ -521,24 +583,25 @@ class _LearnGrid extends StatelessWidget {
         mainAxisSpacing: 8,
         crossAxisSpacing: 8,
         childAspectRatio: 1.6,
-        children: items
-            .map((_Tile t) => Material(
-                  color: const Color(0xFF16808A),
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: t.onTap,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(t.icon, color: const Color(0xFFFFE08A), size: 26),
-                        const SizedBox(height: 3),
-                        Text(t.label, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ),
-                ))
-            .toList(),
+        children: items.map((_Tile t) {
+          final List<Color> c = _kLearnColors[t.label] ?? const <Color>[Color(0xFF16808A), Colors.white, Color(0xFFFFE08A)];
+          return Material(
+            color: c[0],
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: t.onTap,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Icon(t.icon, color: c[2], size: 26),
+                  const SizedBox(height: 3),
+                  Text(t.label, style: TextStyle(color: c[1], fontSize: 15, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

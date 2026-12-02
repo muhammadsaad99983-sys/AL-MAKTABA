@@ -55,7 +55,7 @@ String duaAsText(Dua d) {
     b.writeln(d.en);
   }
   b.writeln();
-  b.write('— ${tr('اسلام 960')}');
+  b.write('— ${tr('رجال الفجر')}');
   return b.toString();
 }
 

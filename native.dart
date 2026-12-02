@@ -155,4 +155,19 @@ class Native {
       return null;
     }
   }
+
+  /// Asks for the notification permission (Android 13+).
+  static Future<void> askNotif() async {
+    await _ch.invokeMethod<bool>('askNotif');
+  }
+
+  /// Schedules one alarm at [millis] (epoch ms). Returns false if it could not be set.
+  static Future<bool> setAlarm(int id, int millis, String title) async {
+    final bool? r = await _ch.invokeMethod<bool>('setAlarm', <String, dynamic>{'id': id, 'millis': millis, 'title': title});
+    return r ?? false;
+  }
+
+  static Future<void> cancelAlarm(int id) async {
+    await _ch.invokeMethod<bool>('cancelAlarm', <String, dynamic>{'id': id});
+  }
 }

@@ -82,37 +82,6 @@ class HadithTab extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
             children: <Widget>[
-              Material(
-                color: kCardBg,
-                borderRadius: BorderRadius.circular(14),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(builder: (BuildContext _) => const SearchScreen(initialMode: 'hadith')),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: <Widget>[
-                        Icon(Icons.search, color: kGreen),
-                        const SizedBox(width: 10),
-                        const Expanded(child: Text('حدیث نمبر یا الفاظ سے تلاش کریں')),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: <Widget>[
-                  _action(context, Icons.bookmark_border, 'پسندیدہ', () => _push(context, const ListsScreen(recent: false))),
-                  _action(context, Icons.format_quote, 'تمام احادیث',
-                      () => _push(context, const KindScreen(kind: 'hadith', title: 'احادیث نبویہ ﷺ'))),
-                ],
-              ),
-              const SizedBox(height: 8),
               GridView.count(
                 crossAxisCount: 2,
                 shrinkWrap: true,

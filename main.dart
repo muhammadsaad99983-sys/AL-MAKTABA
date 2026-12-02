@@ -103,7 +103,7 @@ class _MaktabaAppState extends State<MaktabaApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'اسلام 960',
+      title: 'رجال الفجر',
       debugShowCheckedModeBanner: false,
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
