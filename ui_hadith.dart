@@ -82,14 +82,9 @@ class HadithTab extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 20),
             children: <Widget>[
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.18,
-                children: kHadithBooks.map((HadithBook b) => _BookBox(book: b)).toList(),
+              Padding(
+                padding: EdgeInsets.all(30),
+                child: Text('احادیث جلد شامل کی جائیں گی', style: TextStyle(color: kMuted), textAlign: TextAlign.center),
               ),
             ],
           ),

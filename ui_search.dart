@@ -2,6 +2,9 @@ import 'package:flutter/material.dart' hide Text;
 import 'i18n.dart';
 import 'settings.dart';
 import 'common.dart';
+import 'duas_data.dart';
+import 'ui_alarm.dart';
+import 'ui_duas.dart';
 import 'models.dart';
 import 'nav.dart';
 import 'search_util.dart';
@@ -42,10 +45,25 @@ class _SearchScreenState extends State<SearchScreen> {
       }
     }
 
+    // ---- prayer folder (searching the app name leads here)
+    final bool folderHit = tokens.isNotEmpty &&
+        (mode == 'all') &&
+        containsAll(normalizeText('رجال الفجر نماز الارم اوقات فجر ظہر عصر مغرب عشاء'), tokens);
+
+    // ---- duas
+    final List<Dua> duaHits = <Dua>[];
+    if (tokens.isNotEmpty && mode == 'dua') {
+      for (final Dua d in kDuas) {
+        if (containsAll(normalizeText('${d.titleUr} ${d.titleEn} ${d.ur} ${d.en} ${d.cat}'), tokens)) {
+          duaHits.add(d);
+        }
+      }
+    }
+
     // ---- posts (hadith number search lives here)
     final List<Post> exact = <Post>[];
     final List<Post> others = <Post>[];
-    if (tokens.isNotEmpty && mode != 'books') {
+    if (tokens.isNotEmpty && mode != 'books' && mode != 'dua') {
       for (final Post p in lib.posts) {
         if (mode == 'hadith' && p.kind != 'hadith') continue;
         if (isNumber && numberMatches(p.number, q)) {
@@ -57,7 +75,7 @@ class _SearchScreenState extends State<SearchScreen> {
       }
     }
     final List<Post> postHits = <Post>[...exact, ...others];
-    final int total = bookHits.length + postHits.length;
+    final int total = bookHits.length + postHits.length + duaHits.length + (folderHit ? 1 : 0);
 
     return Scaffold(
       appBar: AppBar(
@@ -96,6 +114,7 @@ class _SearchScreenState extends State<SearchScreen> {
               MapEntry<String, String>('books', 'کتابیں'),
               MapEntry<String, String>('hadith', 'حدیث (نمبر یا متن)'),
               MapEntry<String, String>('posts', 'تمام تحریریں'),
+              MapEntry<String, String>('dua', 'دعائیں'),
             ],
             selected: mode,
             onSelected: (String m) => setState(() => mode = m),
@@ -117,6 +136,16 @@ class _SearchScreenState extends State<SearchScreen> {
                             padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                             child: Text(tf('%s نتائج', <Object>[total]), style: TextStyle(color: kMuted)),
                           ),
+                          if (folderHit)
+                            ListTile(
+                              leading: const Icon(Icons.folder, color: Color(0xFFF5C518), size: 34),
+                              title: const Text('رجال الفجر', style: TextStyle(fontWeight: FontWeight.bold)),
+                              subtitle: Text('پانچوں نمازوں کے اوقات اور الارم', style: TextStyle(color: kMuted)),
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(builder: (BuildContext _) => const PrayerFolderScreen()),
+                              ),
+                            ),
                           if (bookHits.isNotEmpty) ...<Widget>[
                             const Padding(
                               padding: EdgeInsets.symmetric(horizontal: 14),
@@ -130,6 +159,21 @@ class _SearchScreenState extends State<SearchScreen> {
                               child: SectionTitle(exact.isNotEmpty ? 'حدیث / تحریریں (نمبر کے مطابق پہلے)' : 'حدیث / تحریریں'),
                             ),
                             ...postHits.map((Post p) => postTile(context, p)),
+                          ],
+                          if (duaHits.isNotEmpty) ...<Widget>[
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 14),
+                              child: SectionTitle('دعائیں'),
+                            ),
+                            ...duaHits.map((Dua d) => ListTile(
+                                  title: Text(d.titleUr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                  subtitle: Text(d.cat, style: TextStyle(color: kMuted)),
+                                  trailing: const Icon(Icons.chevron_left),
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute<void>(builder: (BuildContext _) => DuaDetailScreen(dua: d)),
+                                  ),
+                                )),
                           ],
                         ],
                       ),

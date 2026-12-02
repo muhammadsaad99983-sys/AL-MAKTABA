@@ -17,6 +17,7 @@ import 'ui_hadith.dart';
 import 'ui_ibadat.dart';
 import 'ui_names.dart';
 import 'ui_prayer.dart';
+import 'ui_rotator.dart';
 import 'ui_qibla.dart';
 import 'ui_sebha.dart';
 import 'ui_import.dart';
@@ -466,10 +467,6 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
-          const Text(
-            'اسلامی کتابوں اور مضامین کا مجموعہ',
-            style: TextStyle(color: Color(0xFFDDDDDD), fontSize: 14),
-          ),
           const SizedBox(height: 12),
           SizedBox(height: 130, child: KaabaScene(opacity: 1.0)),
           const SizedBox(height: 14),
@@ -500,6 +497,8 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+          const DailyRotator(),
+          const SizedBox(height: 12),
           const PrayerFolderCard(),
         ],
       ),
