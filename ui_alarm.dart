@@ -130,7 +130,10 @@ class PrayerFolderCard extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(22),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+            Row(
             children: <Widget>[
               const Icon(Icons.folder, size: 46, color: Color(0xFF3B2A00)),
               const SizedBox(width: 14),
@@ -151,6 +154,8 @@ class PrayerFolderCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ...PrayerFolderCard.timeRows(),
+            ],
+          ),
         ),
       ),
     );
