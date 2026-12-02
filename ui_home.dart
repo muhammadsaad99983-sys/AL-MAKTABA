@@ -255,8 +255,6 @@ class HomeTab extends StatelessWidget {
                     const SectionTitle('میرا مکتبہ'),
                     grid(mine, offset: 9),
                     const SizedBox(height: 16),
-                    const PrayerFolderCard(),
-                    const SizedBox(height: 10),
                     if (nothing && lib.loading)
                       const Padding(
                         padding: EdgeInsets.all(40),
@@ -419,7 +417,7 @@ class _Header extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: <Color>[Color(0xFFFFE27A), Color(0xFFF5C518)],
+          colors: <Color>[Color(0xFF2A2A2A), Color(0xFF0B0B0B)],
         ),
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(30),
@@ -433,7 +431,7 @@ class _Header extends StatelessWidget {
           Row(
             children: <Widget>[
               IconButton(
-                icon: const Icon(Icons.settings, color: Color(0xFF2B1D00)),
+                icon: const Icon(Icons.settings, color: Colors.white),
                 onPressed: () => Navigator.push(
                   context,
                   MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
@@ -444,7 +442,7 @@ class _Header extends StatelessWidget {
                 icon: Badge(
                   isLabelVisible: unread > 0,
                   label: Text('$unread'),
-                  child: const Icon(Icons.notifications_none, color: Color(0xFF2B1D00)),
+                  child: const Icon(Icons.notifications_none, color: Colors.white),
                 ),
                 onPressed: () => Navigator.push(
                   context,
@@ -455,7 +453,7 @@ class _Header extends StatelessWidget {
           ),
           const Text(
             'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
-            style: TextStyle(color: Color(0xFF6B4E00), fontSize: 18, height: 1.8),
+            style: TextStyle(color: Color(0xFFF5C518), fontSize: 18, height: 1.8),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -464,13 +462,13 @@ class _Header extends StatelessWidget {
               const SizedBox(width: 10),
               const Text(
                 'رجال الفجر',
-                style: TextStyle(color: Color(0xFF2B1D00), fontSize: 40, fontWeight: FontWeight.bold, height: 1.5),
+                style: TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.bold, height: 1.5),
               ),
             ],
           ),
           const Text(
             'اسلامی کتابوں اور مضامین کا مجموعہ',
-            style: TextStyle(color: Color(0xFF4A3500), fontSize: 14),
+            style: TextStyle(color: Color(0xFFDDDDDD), fontSize: 14),
           ),
           const SizedBox(height: 12),
           SizedBox(height: 130, child: KaabaScene(opacity: 1.0)),
@@ -482,7 +480,7 @@ class _Header extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute<void>(builder: (BuildContext _) => const SearchScreen()),
+                MaterialPageRoute<void>(builder: (BuildContext _) => const SearchScreen(initialMode: 'dua')),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -492,7 +490,7 @@ class _Header extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'کتاب، حدیث نمبر یا مضمون تلاش کریں',
+                        'دعا تلاش کریں',
                         style: TextStyle(color: kMuted),
                       ),
                     ),
@@ -501,6 +499,8 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(height: 14),
+          const PrayerFolderCard(),
         ],
       ),
         ],

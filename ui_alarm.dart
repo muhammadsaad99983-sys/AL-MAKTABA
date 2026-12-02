@@ -87,20 +87,49 @@ DateTime? _timeFor(String k) {
 class PrayerFolderCard extends StatelessWidget {
   const PrayerFolderCard({super.key});
 
+  static List<Widget> timeRows() {
+    final DayTimes? t = prayer.hasPlace ? prayer.times(DateTime.now()) : null;
+    if (t == null) {
+      return <Widget>[
+        const Text('اوقات دیکھنے کے لیے شہر منتخب کریں', style: TextStyle(fontSize: 13, color: Color(0xFF4A3500))),
+      ];
+    }
+    final List<MapEntry<String, DateTime>> rows = <MapEntry<String, DateTime>>[
+      MapEntry<String, DateTime>('فجر', t.fajr),
+      MapEntry<String, DateTime>('ظہر', t.dhuhr),
+      MapEntry<String, DateTime>('عصر', t.asr),
+      MapEntry<String, DateTime>('مغرب', t.maghrib),
+      MapEntry<String, DateTime>('عشاء', t.isha),
+    ];
+    return rows
+        .map((MapEntry<String, DateTime> e) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(e.key, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF2B1D00))),
+                  ),
+                  Text(clock12(e.value), style: const TextStyle(fontSize: 17, color: Color(0xFF2B1D00))),
+                ],
+              ),
+            ))
+        .toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Material(
       color: const Color(0xFFF5C518),
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(22),
       elevation: 1,
       child: InkWell(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(22),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute<void>(builder: (BuildContext _) => const PrayerFolderScreen()),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(22),
           child: Row(
             children: <Widget>[
               const Icon(Icons.folder, size: 46, color: Color(0xFF3B2A00)),
@@ -110,7 +139,7 @@ class PrayerFolderCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     const Text('رجال الفجر',
-                        style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Color(0xFF2B1D00))),
+                        style: TextStyle(fontSize: 38, fontWeight: FontWeight.bold, color: Color(0xFF2B1D00))),
                     const SizedBox(height: 4),
                     const Text('پانچوں نمازوں کے اوقات اور الارم',
                         style: TextStyle(fontSize: 14, color: Color(0xFF4A3500))),
@@ -120,6 +149,8 @@ class PrayerFolderCard extends StatelessWidget {
               const Icon(Icons.chevron_left, color: Color(0xFF2B1D00)),
             ],
           ),
+          const SizedBox(height: 12),
+          ...PrayerFolderCard.timeRows(),
         ),
       ),
     );
