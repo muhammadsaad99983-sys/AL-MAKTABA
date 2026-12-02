@@ -36,7 +36,7 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
-  int tab = 2;
+  int tab = 1;
   final Set<int> opened = <int>{2};
 
   @override
@@ -72,10 +72,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       case 0:
         return const BooksTab();
       case 1:
-        return const HadithTab();
-      case 2:
         return HomeTab(onGoTo: _go);
-      case 3:
+      case 2:
         return const IbadatTab();
       default:
         return const MoreTab();
@@ -87,7 +85,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     return Scaffold(
       body: IndexedStack(
         index: tab,
-        children: <Widget>[for (int i = 0; i < 5; i++) _page(i)],
+        children: <Widget>[for (int i = 0; i < 4; i++) _page(i)],
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
@@ -101,11 +99,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 icon: const Icon(Icons.menu_book_outlined),
                 selectedIcon: const Icon(Icons.menu_book),
                 label: tr('کتابیں'),
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.format_quote_outlined),
-                selectedIcon: const Icon(Icons.format_quote),
-                label: tr('حدیث'),
               ),
               NavigationDestination(
                 icon: const Icon(Icons.home_outlined),

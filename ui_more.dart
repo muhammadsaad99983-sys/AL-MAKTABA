@@ -11,6 +11,7 @@ import 'ui_admin.dart';
 import 'ui_ask.dart';
 import 'ui_feedback.dart';
 import 'ui_import.dart';
+import 'ui_home_lines.dart';
 import 'ui_lists.dart';
 import 'ui_settings.dart';
 import 'ui_reader.dart';
@@ -76,6 +77,12 @@ class MoreTab extends StatelessWidget {
               ),
               if (Api.isAdmin) ...<Widget>[
                 const SectionTitle('ناظم کا پینل'),
+                _Tile(
+                  icon: Icons.view_day_outlined,
+                  title: 'ہوم اسکرین کی لائنیں',
+                  subtitle: 'ہوم پر باری باری ظاہر ہونے والی دعا، حدیث یا خبر',
+                  onTap: () => _push(context, const HomeLinesScreen()),
+                ),
                 Card(
                   color: kWarm,
                   margin: const EdgeInsets.only(bottom: 6),

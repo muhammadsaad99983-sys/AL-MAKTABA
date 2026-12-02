@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart' hide Text;
-import 'duas_data.dart';
+import 'api.dart';
+import 'common.dart';
 import 'i18n.dart';
 
-/// Daily rotating line: shows one dua after another, starting from today's dua.
+/// Rotating line on the home screen. It shows the lines the admin added
+/// (table home_lines), one after another. Nothing is shown when there are none.
 class DailyRotator extends StatefulWidget {
   const DailyRotator({super.key});
 
@@ -13,18 +15,38 @@ class DailyRotator extends StatefulWidget {
 
 class _DailyRotatorState extends State<DailyRotator> {
   Timer? timer;
+  List<String> lines = <String>[];
   int index = 0;
 
   @override
   void initState() {
     super.initState();
-    final DateTime now = DateTime.now();
-    final int dayOfYear = now.difference(DateTime(now.year, 1, 1)).inDays;
-    index = kDuas.isEmpty ? 0 : dayOfYear % kDuas.length;
+    load();
     timer = Timer.periodic(const Duration(seconds: 8), (Timer _) {
-      if (!mounted || kDuas.isEmpty) return;
-      setState(() => index = (index + 1) % kDuas.length);
+      if (!mounted || lines.length < 2) return;
+      setState(() => index = (index + 1) % lines.length);
     });
+  }
+
+  Future<void> load() async {
+    try {
+      final List<dynamic> rows = await Api.getList('home_lines');
+      final List<String> found = <String>[];
+      for (final dynamic r in rows) {
+        if (r is! Map) continue;
+        if (r['active'] == false) continue;
+        final String t = '${r['text'] ?? ''}'.trim();
+        if (t.isNotEmpty) found.add(t);
+      }
+      if (mounted) {
+        setState(() {
+          lines = found;
+          index = 0;
+        });
+      }
+    } catch (_) {
+      // No network or no table yet: show nothing.
+    }
   }
 
   @override
@@ -35,29 +57,21 @@ class _DailyRotatorState extends State<DailyRotator> {
 
   @override
   Widget build(BuildContext context) {
-    if (kDuas.isEmpty) return const SizedBox.shrink();
-    final Dua d = kDuas[index];
+    if (lines.isEmpty) return const SizedBox.shrink();
+    final String t = lines[index % lines.length];
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(color: const Color(0xFFFFF7E0), borderRadius: BorderRadius.circular(14)),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 600),
-        child: Column(
+        child: Text(
+          t,
           key: ValueKey<int>(index),
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Text(d.titleUr,
-                textAlign: TextAlign.right,
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF2B1D00))),
-            const SizedBox(height: 4),
-            Text(d.ur,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.right,
-                style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF4A3500))),
-          ],
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.right,
+          style: const TextStyle(fontSize: 15, height: 1.6, color: Color(0xFF2B1D00)),
         ),
       ),
     );
