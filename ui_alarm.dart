@@ -192,7 +192,7 @@ class _PrayerFolderScreenState extends State<PrayerFolderScreen> {
           ),
           const SizedBox(height: 12),
           if (!prayer.hasPlace)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 10),
               child: Text('پہلے نماز کے اوقات میں شہر منتخب کریں۔', style: TextStyle(color: kMuted)),
             ),
