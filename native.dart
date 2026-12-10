@@ -167,6 +167,12 @@ class Native {
     return r ?? false;
   }
 
+  /// Opens the phone's ringtone list. Returns the chosen sound's address, or null if cancelled.
+  static Future<String?> pickRingtone() async {
+    final String? r = await _ch.invokeMethod<String>('pickRingtone');
+    return (r == null || r.isEmpty) ? null : r;
+  }
+
   static Future<void> cancelAlarm(int id) async {
     await _ch.invokeMethod<bool>('cancelAlarm', <String, dynamic>{'id': id});
   }

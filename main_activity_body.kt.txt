@@ -38,11 +38,16 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : FlutterActivity() {
     private val channelName = "aftabia/native"
     private val pickCode = 4711
     private val pickManyCode = 4712
+    private val ringCode = 4413
+    private var pendingRing: MethodChannel.Result? = null
     private var pendingMany: MethodChannel.Result? = null
     private val sharedUris = ArrayList<Uri>()
     private var pendingPick: MethodChannel.Result? = null
@@ -57,6 +62,7 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         collectShared(intent)
+        startClockTicker(this)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -169,6 +175,7 @@ class MainActivity : FlutterActivity() {
                 cancelPrayerAlarm(id)
                 result.success(true)
             }
+            "pickRingtone" -> pickRingtone(result)
             "getLocation" -> getLocation(result)
             "compassStart" -> {
                 val lat = call.argument<Double>("lat") ?: 0.0
@@ -283,6 +290,10 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == ringCode) {
+            handleRingtoneResult(resultCode, data)
+            return
+        }
         if (requestCode == pickManyCode) {
             val r = pendingMany ?: return
             pendingMany = null
@@ -831,6 +842,31 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    private fun pickRingtone(result: MethodChannel.Result) {
+        pendingRing = result
+        val i = Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
+        i.putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+        i.putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "نماز کی آواز چنیں")
+        i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+        i.putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+        val cur = prayerSoundStored(this)
+        if (cur.isNotEmpty()) i.putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(cur))
+        startActivityForResult(i, ringCode)
+    }
+
+    private fun handleRingtoneResult(resultCode: Int, data: Intent?) {
+        val r = pendingRing ?: return
+        pendingRing = null
+        if (resultCode != RESULT_OK || data == null) {
+            r.success(null)
+            return
+        }
+        val uri = data.getParcelableExtra<Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+        val s = uri?.toString() ?: ""
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putString("prayer_sound", s).apply()
+        r.success(s)
+    }
+
     override fun onDestroy() {
         compassStop()
         super.onDestroy()
@@ -838,29 +874,109 @@ class MainActivity : FlutterActivity() {
 }
 
 const val PRAYER_CHANNEL = "prayer_alarm_v1"
+const val CLOCK_CHANNEL = "clock_v1"
+const val CLOCK_ID = 9001
+const val CLOCK_TICK_ACTION = "com.aftabia.rijal.CLOCK_TICK"
+const val PREFS_NAME = "rijal_prefs"
+
+fun prayerSoundStored(ctx: Context): String {
+    return ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString("prayer_sound", "") ?: ""
+}
+
+fun prayerChannelId(ctx: Context): String {
+    val s = prayerSoundStored(ctx)
+    return if (s.isEmpty()) PRAYER_CHANNEL else "prayer_" + Math.abs(s.hashCode())
+}
 
 fun ensurePrayerChannel(ctx: Context) {
     if (Build.VERSION.SDK_INT < 26) return
     val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    if (nm.getNotificationChannel(PRAYER_CHANNEL) != null) return
-    val ch = NotificationChannel(PRAYER_CHANNEL, "نماز کے اوقات", NotificationManager.IMPORTANCE_HIGH)
+    val id = prayerChannelId(ctx)
+    if (nm.getNotificationChannel(id) != null) return
+    val ch = NotificationChannel(id, "نماز کے اوقات", NotificationManager.IMPORTANCE_HIGH)
     ch.description = "نماز کا وقت ہونے پر الارم"
     val attrs = android.media.AudioAttributes.Builder()
         .setUsage(android.media.AudioAttributes.USAGE_ALARM)
         .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
         .build()
-    ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), attrs)
+    val s = prayerSoundStored(ctx)
+    val snd = if (s.isEmpty()) RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) else Uri.parse(s)
+    ch.setSound(snd, attrs)
     ch.enableVibration(true)
     nm.createNotificationChannel(ch)
 }
 
+fun ensureClockChannel(ctx: Context) {
+    if (Build.VERSION.SDK_INT < 26) return
+    val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    if (nm.getNotificationChannel(CLOCK_CHANNEL) != null) return
+    val ch = NotificationChannel(CLOCK_CHANNEL, "گھڑی", NotificationManager.IMPORTANCE_LOW)
+    ch.description = "اسکرین پر ہمیشہ نظر آنے والا وقت"
+    ch.setShowBadge(false)
+    ch.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+    nm.createNotificationChannel(ch)
+}
+
+// Shows the current time as a sticky notification. Tapping it opens the app.
+fun postClock(ctx: Context) {
+    try {
+        ensureClockChannel(ctx)
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val time = SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date())
+        val launch = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+            ?: Intent(ctx, MainActivity::class.java)
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val open = PendingIntent.getActivity(
+            ctx, 9003, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val b: Notification.Builder = if (Build.VERSION.SDK_INT >= 26) {
+            Notification.Builder(ctx, CLOCK_CHANNEL)
+        } else {
+            Notification.Builder(ctx)
+        }
+        b.setSmallIcon(android.R.drawable.ic_menu_recent_history)
+            .setContentTitle("رجال الفجر")
+            .setContentText("اب کا وقت: $time")
+            .setOngoing(true)
+            .setContentIntent(open)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+        if (Build.VERSION.SDK_INT >= 26) b.setOnlyAlertOnce(true)
+        nm.notify(CLOCK_ID, b.build())
+    } catch (e: Exception) {
+    }
+}
+
+// Re-posts the clock at the start of every minute.
+fun scheduleClockTick(ctx: Context) {
+    try {
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val i = Intent(ctx, AlarmReceiver::class.java).setAction(CLOCK_TICK_ACTION)
+        val pi = PendingIntent.getBroadcast(
+            ctx, 9002, i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val next = (System.currentTimeMillis() / 60000L + 1L) * 60000L
+        am.setAndAllowWhileIdle(AlarmManager.RTC, next, pi)
+    } catch (e: Exception) {
+    }
+}
+
+fun startClockTicker(ctx: Context) {
+    postClock(ctx)
+    scheduleClockTick(ctx)
+}
+
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action == CLOCK_TICK_ACTION) {
+            postClock(ctx)
+            scheduleClockTick(ctx)
+            return
+        }
         ensurePrayerChannel(ctx)
         val title = intent.getStringExtra("title") ?: "نماز کا وقت"
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val b: Notification.Builder = if (Build.VERSION.SDK_INT >= 26) {
-            Notification.Builder(ctx, PRAYER_CHANNEL)
+            Notification.Builder(ctx, prayerChannelId(ctx))
         } else {
             Notification.Builder(ctx)
         }
@@ -870,7 +986,9 @@ class AlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_ALARM)
         if (Build.VERSION.SDK_INT < 26) {
-            b.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
+            val s = prayerSoundStored(ctx)
+            val snd = if (s.isEmpty()) RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) else Uri.parse(s)
+            b.setSound(snd)
         }
         nm.notify((System.currentTimeMillis() % 100000).toInt(), b.build())
     }

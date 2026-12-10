@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/services.dart';
 import 'i18n.dart';
 import 'settings.dart';
 import 'api.dart';
@@ -33,6 +34,40 @@ class MoreTab extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.all(12),
             children: <Widget>[
+              Card(
+                color: kWarm,
+                margin: const EdgeInsets.only(bottom: 10),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const Text('سوال، وظیفہ یا دعا کے لیے رابطہ', style: TextStyle(fontWeight: FontWeight.bold, height: 1.8)),
+                      const Text('نمبر: 03467919179', style: TextStyle(height: 1.8)),
+                      const SizedBox(height: 6),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.copy, size: 18),
+                          label: const Text('نمبر کاپی کریں'),
+                          onPressed: () {
+                            Clipboard.setData(const ClipboardData(text: '03467919179'));
+                            snack(context, 'نمبر کاپی ہو گیا');
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      const Text('ایپ بنانے والے: محمد آفتاب اعوان', style: TextStyle(height: 1.8)),
+                    ],
+                  ),
+                ),
+              ),
+              _Tile(
+                icon: Icons.music_note,
+                title: 'نماز کی آواز چنیں',
+                subtitle: 'فون کی رنگ ٹون، تلاوت یا اذان میں سے کوئی بھی',
+                onTap: () => pickPrayerSound(context),
+              ),
               _Tile(
                 icon: Icons.download_done,
                 title: 'میری ڈاؤنلوڈ شدہ کتابیں',
@@ -322,4 +357,10 @@ class PrivacyScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> pickPrayerSound(BuildContext context) async {
+  final String? s = await Native.pickRingtone();
+  if (!context.mounted) return;
+  snack(context, s == null ? 'کوئی آواز منتخب نہیں ہوئی' : 'نماز کی آواز محفوظ ہو گئی۔ اگلے اوقات پر یہی بجے گی');
 }

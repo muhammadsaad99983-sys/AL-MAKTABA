@@ -18,7 +18,6 @@ import 'ui_ibadat.dart';
 import 'ui_names.dart';
 import 'ui_prayer.dart';
 import 'ui_rotator.dart';
-import 'ui_qibla.dart';
 import 'ui_sebha.dart';
 import 'ui_import.dart';
 import 'ui_lists.dart';
