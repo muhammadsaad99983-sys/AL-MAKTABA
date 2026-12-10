@@ -565,7 +565,7 @@ HijriDate toHijri(DateTime g, {int adjust = 0}) {
 //  Saved place + settings
 // ---------------------------------------------------------------
 class PrayerState extends ChangeNotifier {
-  bool hasPlace = false;
+  bool hasPlace = true;
   double lat = 31.5204;
   double lon = 74.3587;
   String placeName = 'لاہور';
@@ -580,7 +580,7 @@ class PrayerState extends ChangeNotifier {
   Future<void> load() async {
     final dynamic j = await Local.readJson('prayer.json');
     if (j is! Map) return;
-    hasPlace = j['has'] == true;
+    hasPlace = j['has'] != false;
     if (j['lat'] is num) lat = (j['lat'] as num).toDouble();
     if (j['lon'] is num) lon = (j['lon'] as num).toDouble();
     placeName = (j['name'] ?? placeName).toString();

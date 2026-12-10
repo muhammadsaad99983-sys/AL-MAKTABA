@@ -20,6 +20,9 @@ class PrayerAlarms {
         j.forEach((dynamic k, dynamic v) => m[k.toString()] = v == true);
       }
     } catch (_) {}
+    for (final String k in kPrayerKeys) {
+      if (!m.containsKey(k)) m[k] = true;
+    }
     _cache = m;
     return m;
   }
