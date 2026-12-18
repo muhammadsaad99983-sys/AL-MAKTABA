@@ -4,6 +4,7 @@ import 'i18n.dart';
 import 'settings.dart';
 import 'api.dart';
 import 'common.dart';
+import 'quran.dart';
 import 'config.dart';
 import 'native.dart';
 import 'state.dart';
@@ -42,7 +43,6 @@ class MoreTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      const Text('سوال، وظیفہ یا دعا کے لیے رابطہ', style: TextStyle(fontWeight: FontWeight.bold, height: 1.8)),
                       const Text('نمبر: 03467919179', style: TextStyle(height: 1.8)),
                       const SizedBox(height: 6),
                       Align(
@@ -60,6 +60,15 @@ class MoreTab extends StatelessWidget {
                       const Text('ایپ بنانے والے: محمد آفتاب اعوان', style: TextStyle(height: 1.8)),
                     ],
                   ),
+                ),
+              ),
+              _Tile(
+                icon: Icons.menu_book,
+                title: 'قرآن مجید',
+                subtitle: 'قرآن کا عربی متن سورہ وار دیکھیں',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(builder: (BuildContext _) => const QuranIndexScreen()),
                 ),
               ),
               _Tile(

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'languages.dart';
 import 'local.dart';
 
 /// App-wide look and language choices, saved on the phone.
 class Settings extends ChangeNotifier {
-  String lang = 'ur'; // ur | ar | en
+  String lang = 'ur'; // any code in kAppLanguages
   String theme = 'light'; // auto | light | dark
   double fontScale = 1.0;
 
-  bool get rtl => lang != 'en';
+  bool get rtl => kRtlLanguages.contains(lang);
 
   bool get dark {
     if (theme == 'dark') return true;
@@ -22,7 +23,7 @@ class Settings extends ChangeNotifier {
     final dynamic j = await Local.readJson('settings.json');
     if (j is Map) {
       final String l = (j['lang'] ?? 'ur').toString();
-      if (l == 'ur' || l == 'ar' || l == 'en') lang = l;
+      if (kAppLanguages.containsKey(l)) lang = l;
       final String t = (j['theme'] ?? 'light').toString();
       if (t == 'auto' || t == 'light' || t == 'dark') theme = t;
       final dynamic f = j['font'];

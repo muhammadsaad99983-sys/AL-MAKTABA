@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'common.dart';
 import 'i18n.dart';
+import 'languages.dart';
 import 'settings.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -17,20 +18,14 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: <Widget>[
               const SectionTitle('ایپ کی زبان'),
-              Wrap(
-                spacing: 8,
-                children: <Widget>[
-                  for (final MapEntry<String, String> e in const <String, String>{
-                    'ur': 'اردو',
-                    'ar': 'العربية',
-                    'en': 'English',
-                  }.entries)
-                    ChoiceChip(
-                      label: Text(e.value),
-                      selected: settings.lang == e.key,
-                      onSelected: (bool _) => settings.setLang(e.key),
-                    ),
-                ],
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(kAppLanguages[settings.lang] ?? 'اردو', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text('زبان بدلنے کے لیے ٹچ کریں'),
+                  trailing: Icon(kChevron),
+                  onTap: () => pickLanguage(context),
+                ),
               ),
               const SectionTitle('ظاہری انداز'),
               Wrap(
@@ -87,4 +82,27 @@ class SettingsScreen extends StatelessWidget {
       },
     );
   }
+}
+
+/// Opens the list of all languages and applies the one the user touches.
+Future<void> pickLanguage(BuildContext context) async {
+  final String? picked = await showDialog<String>(
+    context: context,
+    builder: (BuildContext ctx) {
+      return SimpleDialog(
+        title: const Text('زبان چنیں'),
+        children: <Widget>[
+          for (final MapEntry<String, String> e in kAppLanguages.entries)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, e.key),
+              child: Text(
+                e.value,
+                style: TextStyle(fontWeight: e.key == settings.lang ? FontWeight.bold : FontWeight.normal),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+  if (picked != null) settings.setLang(picked);
 }

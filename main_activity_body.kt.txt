@@ -990,6 +990,15 @@ class AlarmReceiver : BroadcastReceiver() {
             val snd = if (s.isEmpty()) RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) else Uri.parse(s)
             b.setSound(snd)
         }
-        nm.notify((System.currentTimeMillis() % 100000).toInt(), b.build())
+        // Prayer notification goes away by itself after 10 seconds (all Android versions).
+        // Android 8+ does it with setTimeoutAfter; older phones use a timer instead.
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(10000L)
+        val nid = (System.currentTimeMillis() % 100000).toInt()
+        nm.notify(nid, b.build())
+        if (Build.VERSION.SDK_INT < 26) {
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                nm.cancel(nid)
+            }, 10000L)
+        }
     }
 }

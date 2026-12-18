@@ -220,7 +220,7 @@ class _BookDetailState extends State<BookDetail> {
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(14),
-                    child: SelectableText(b.description, style: const TextStyle(fontSize: 16, height: 1.9)),
+                    child: SelectableText(b.description, style: urStyle(b.description, const TextStyle(fontSize: 16, height: 1.9))),
                   ),
                 ),
               ],

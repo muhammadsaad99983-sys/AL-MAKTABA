@@ -144,7 +144,7 @@ class PostDetail extends StatelessWidget {
                   margin: EdgeInsets.zero,
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: SelectableText(p.body, style: const TextStyle(fontSize: 18, height: 2.0)),
+                    child: SelectableText(p.body, style: urStyle(p.body, const TextStyle(fontSize: 18, height: 2.0))),
                   ),
                 ),
               const SizedBox(height: 24),

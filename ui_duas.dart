@@ -244,7 +244,7 @@ class DuaDetailScreen extends StatelessWidget {
           ),
           if (meaning.isNotEmpty) ...<Widget>[
             const SectionTitle('ترجمہ'),
-            SelectableText(meaning, style: TextStyle(fontSize: 16, height: 2.0, color: kText)),
+            SelectableText(meaning, style: urStyle(meaning, TextStyle(fontSize: 16, height: 2.0, color: kText))),
           ],
           const SectionTitle('حوالہ'),
           Text(duaSource(dua), style: TextStyle(color: kMuted, height: 1.8)),
