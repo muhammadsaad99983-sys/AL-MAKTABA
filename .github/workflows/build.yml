@@ -1,4 +1,4 @@
-name: Build APK
+ name: Build APK
 
 on:
   push:
@@ -10,9 +10,9 @@ permissions:
 
 env:
   # Ads switch: 'true' = ads on, 'false' = ads off (no ad code at all).
-  ENABLE_ADS: 'false'
-  # Google's official TEST AdMob App ID. Replace with your own App ID later.
-  ADMOB_APP_ID: ca-app-pub-3940256099942544~3347511713
+  ENABLE_ADS: 'true'
+  # Your AdMob App ID (rijal al fajr).
+  ADMOB_APP_ID: ca-app-pub-8915442874681815~4250022452
 
 jobs:
   build:
@@ -169,6 +169,16 @@ jobs:
         run: |
           if [ "$ENABLE_ADS" = "true" ]; then
             flutter pub add google_mobile_ads
+          fi
+          if [ -f NotoNastaliq.ttf ]; then
+            mkdir -p assets/fonts
+            mv NotoNastaliq.ttf assets/fonts/NotoNastaliq.ttf
+            printf '\n  fonts:\n    - family: NotoNastaliq\n      fonts:\n        - asset: assets/fonts/NotoNastaliq.ttf\n' >> pubspec.yaml
+          fi
+          if [ -f quran_uthmani.txt ]; then
+            mkdir -p assets/quran
+            mv quran_uthmani.txt assets/quran/quran_uthmani.txt
+            printf '\n  assets:\n    - assets/quran/\n' >> pubspec.yaml
           fi
           flutter pub get
 
