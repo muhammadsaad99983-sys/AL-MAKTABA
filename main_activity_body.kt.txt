@@ -1002,3 +1002,51 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 }
+
+// ---- Crash catcher: shows the crash text as a notification (so it can be read/screenshotted on the phone) ----
+var crashPrevHandler: Thread.UncaughtExceptionHandler? = null
+
+fun installCrashHandler(ctx: Context) {
+    try {
+        if (crashPrevHandler != null) return
+        crashPrevHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                showCrashNote(ctx, e)
+            } catch (x: Throwable) {
+            }
+            crashPrevHandler?.uncaughtException(t, e)
+        }
+    } catch (x: Throwable) {
+    }
+}
+
+fun showCrashNote(ctx: Context, e: Throwable) {
+    val sw = java.io.StringWriter()
+    e.printStackTrace(java.io.PrintWriter(sw))
+    val full = sw.toString()
+    val text = if (full.length > 3000) full.substring(0, 3000) else full
+    val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    if (Build.VERSION.SDK_INT >= 26) {
+        nm.createNotificationChannel(NotificationChannel("crash_v1", "کریش کی معلومات", NotificationManager.IMPORTANCE_HIGH))
+    }
+    val b: Notification.Builder = if (Build.VERSION.SDK_INT >= 26) {
+        Notification.Builder(ctx, "crash_v1")
+    } else {
+        Notification.Builder(ctx)
+    }
+    b.setSmallIcon(android.R.drawable.stat_notify_error)
+        .setContentTitle("ایپ کریش ہوئی: یہ متن اسکرین شاٹ لے کر بھیجیں")
+        .setContentText(e.toString())
+        .setStyle(Notification.BigTextStyle().bigText(text))
+        .setAutoCancel(false)
+    nm.notify(9100, b.build())
+}
+
+// Runs before anything else in the app, so crashes in ad or plugin start-up are caught too.
+class CrashApp : android.app.Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        installCrashHandler(base)
+    }
+}
