@@ -10,7 +10,7 @@ permissions:
 
 env:
   # Ads switch: 'true' = ads on, 'false' = ads off (no ad code at all).
-  ENABLE_ADS: 'false'
+  ENABLE_ADS: 'true'
   # Your AdMob App ID (rijal al fajr).
   ADMOB_APP_ID: ca-app-pub-8915442874681815~4250022452
 
@@ -117,6 +117,13 @@ jobs:
           open(m, 'w', encoding='utf8').write(s)
           PYEOF
           grep -q 'AlarmReceiver' "$MANIFEST" || { echo "ERROR: alarm receiver was not added"; exit 1; }
+
+          if grep -q 'android:name="${applicationName}"' "$MANIFEST"; then
+            sed -i 's#android:name="${applicationName}"#android:name=".CrashApp"#' "$MANIFEST"
+          else
+            sed -i 's#<application#<application android:name=".CrashApp"#' "$MANIFEST"
+          fi
+          grep -q 'CrashApp' "$MANIFEST" || { echo "ERROR: CrashApp was not added"; exit 1; }
 
           echo "--- project ready ---"
           ls lib
