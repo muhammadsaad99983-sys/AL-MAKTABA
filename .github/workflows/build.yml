@@ -172,6 +172,17 @@ jobs:
           print('release signing added to ' + p)
           PYEOF
 
+      - name: Raise minimum Android version to 6.0 (fixes WorkManager start-up crash)
+        run: |
+          for f in android/app/build.gradle android/app/build.gradle.kts; do
+            if [ -f "$f" ]; then
+              sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/' "$f"
+              sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' "$f"
+              echo "--- $f ---"
+              grep -n "minSdk" "$f" || true
+            fi
+          done
+
       - name: Get packages
         run: |
           if [ "$ENABLE_ADS" = "true" ]; then
