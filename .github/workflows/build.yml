@@ -10,7 +10,7 @@ permissions:
 
 env:
   # Ads switch: 'true' = ads on, 'false' = ads off (no ad code at all).
-  ENABLE_ADS: 'false'
+  ENABLE_ADS: 'true'
   # Your AdMob App ID (rijal al fajr).
   ADMOB_APP_ID: ca-app-pub-8915442874681815~4250022452
 
