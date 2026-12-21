@@ -13,8 +13,8 @@ class AdsConfig {
   // Set to false to switch all ads off.
   static const bool enabled = true;
 
-  // Banner Ad Unit ID (TEST id).
-  static const String bannerUnitId = 'ca-app-pub-3940256099942544/6300978111';
+  // Banner Ad Unit ID (your AdMob unit, rijal al fajr).
+  static const String bannerUnitId = 'ca-app-pub-8915442874681815/5974167665';
 }
 
 /// A small banner ad. It stays invisible until an ad has loaded,
