@@ -183,6 +183,25 @@ jobs:
             fi
           done
 
+      - name: Stop WorkManager from starting automatically (fixes start-up crash)
+        run: |
+          python3 - <<'PYEOF'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf8').read()
+          if 'xmlns:tools=' not in s:
+              s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+          block = ('<provider android:name="androidx.startup.InitializationProvider" '
+                   'android:authorities="${applicationId}.androidx-startup" '
+                   'android:exported="false" tools:node="merge">'
+                   '<meta-data android:name="androidx.work.WorkManagerInitializer" '
+                   'android:value="androidx.startup" tools:node="remove"/>'
+                   '</provider>\n    ')
+          s = s.replace('</application>', block + '</application>', 1)
+          open(p, 'w', encoding='utf8').write(s)
+          print('WorkManager auto-start stopped')
+          PYEOF
+          grep -n "tools" android/app/src/main/AndroidManifest.xml || { echo "ERROR: tools namespace not added"; exit 1; }
+
       - name: Get packages
         run: |
           if [ "$ENABLE_ADS" = "true" ]; then
