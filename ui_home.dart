@@ -17,7 +17,9 @@ import 'ui_hadith.dart';
 import 'ui_ibadat.dart';
 import 'ui_names.dart';
 import 'ui_prayer.dart';
+import 'quran.dart';
 import 'ui_rotator.dart';
+import 'ui_qibla.dart';
 import 'ui_sebha.dart';
 import 'ui_import.dart';
 import 'ui_lists.dart';
@@ -90,8 +92,27 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           const AdBanner(),
-          NavigationBar(
-            selectedIndex: tab,
+          Theme(
+            data: Theme.of(context).copyWith(
+              navigationBarTheme: NavigationBarThemeData(
+                backgroundColor: const Color(0xFF0B3D2E),
+                indicatorColor: const Color(0xFFF5C518).withAlpha(60),
+                labelTextStyle: WidgetStateProperty.resolveWith((Set<WidgetState> st) {
+                  final bool on = st.contains(WidgetState.selected);
+                  return TextStyle(
+                    fontSize: 12,
+                    fontWeight: on ? FontWeight.bold : FontWeight.w500,
+                    color: on ? const Color(0xFFF5C518) : Colors.white70,
+                  );
+                }),
+                iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> st) {
+                  final bool on = st.contains(WidgetState.selected);
+                  return IconThemeData(color: on ? const Color(0xFFF5C518) : Colors.white70, size: 24);
+                }),
+              ),
+            ),
+            child: NavigationBar(
+              selectedIndex: tab,
             onDestinationSelected: _go,
             destinations: <NavigationDestination>[
               NavigationDestination(
@@ -115,6 +136,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 label: tr('مزید'),
               ),
             ],
+          ),
           ),
         ],
       ),
@@ -157,6 +179,7 @@ class HomeTab extends StatelessWidget {
         }
 
         final List<_Tile> main = <_Tile>[
+          _Tile(Icons.auto_stories, 'قرآن مجید', () => _push(context, const QuranIndexScreen())),
           _Tile(Icons.local_library, 'اسلامی کتب خانہ', () => onGoTo(0)),
           _Tile(Icons.volunteer_activism, 'دعائیں', () => _push(context, const DuasScreen())),
           _Tile(Icons.auto_awesome, 'اسمائے حسنیٰ', () => _push(context, const NamesScreen())),
@@ -308,20 +331,20 @@ const Map<String, String> _kEmoji = <String, String>{
   'سیٹنگز': '\u2699\uFE0F',
 };
 
-/// Every tile gets its own colour: [box, circle, icon].
-const List<List<Color>> _kTilePalette = <List<Color>>[
-  <Color>[Color(0xFFFFEB8A), Color(0xFFFFC933), Color(0xFF5A3B00)],
-  <Color>[Color(0xFFFFD1DC), Color(0xFFF06292), Color(0xFF5C0A2A)],
-  <Color>[Color(0xFFBBDEFB), Color(0xFF42A5F5), Color(0xFF0D2F57)],
-  <Color>[Color(0xFFC8F0D4), Color(0xFF3DBE72), Color(0xFF0A3D1F)],
-  <Color>[Color(0xFFFFD9B0), Color(0xFFFF9333), Color(0xFF5A2A00)],
-  <Color>[Color(0xFFE1D4FF), Color(0xFF9575CD), Color(0xFF2B1458)],
-  <Color>[Color(0xFFB8F0EA), Color(0xFF26B5A8), Color(0xFF04403B)],
-  <Color>[Color(0xFFFFC9C9), Color(0xFFEF5350), Color(0xFF5C0A0A)],
-  <Color>[Color(0xFFE6F5A8), Color(0xFF9CCC30), Color(0xFF2F4200)],
-  <Color>[Color(0xFFEBD3BE), Color(0xFFA67C52), Color(0xFF3A2410)],
-  <Color>[Color(0xFFCFE0FF), Color(0xFF5C7CFA), Color(0xFF14226B)],
-  <Color>[Color(0xFFF8C8F0), Color(0xFFD45CC9), Color(0xFF4D0A48)],
+/// Deep colour for each tile: gradient from top-right to bottom-left.
+const List<List<Color>> _kTileGradients = <List<Color>>[
+  <Color>[Color(0xFF0F766E), Color(0xFF134E4A)],
+  <Color>[Color(0xFF15803D), Color(0xFF14532D)],
+  <Color>[Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
+  <Color>[Color(0xFFBE123C), Color(0xFF881337)],
+  <Color>[Color(0xFFB45309), Color(0xFF78350F)],
+  <Color>[Color(0xFF7E22CE), Color(0xFF581C87)],
+  <Color>[Color(0xFF0E7490), Color(0xFF164E63)],
+  <Color>[Color(0xFF4338CA), Color(0xFF312E81)],
+  <Color>[Color(0xFF4D7C0F), Color(0xFF365314)],
+  <Color>[Color(0xFF9A3412), Color(0xFF7C2D12)],
+  <Color>[Color(0xFF0369A1), Color(0xFF075985)],
+  <Color>[Color(0xFFA21CAF), Color(0xFF701A75)],
 ];
 
 class _HomeTile extends StatelessWidget {
@@ -332,63 +355,72 @@ class _HomeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool dark = Theme.of(context).brightness == Brightness.dark;
-    final List<Color> pal = _kTilePalette[index % _kTilePalette.length];
-    final Color boxColor = dark ? Color.lerp(pal[1], Colors.black, 0.68)! : pal[0];
-    final Color circleColor = pal[1];
-    final Color iconColor = dark ? Colors.white : pal[2];
-    return Material(
-      color: boxColor,
-      borderRadius: BorderRadius.circular(16),
-      elevation: 0.6,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: tile.onTap,
-        child: Opacity(
-          opacity: soon ? 0.55 : 1,
-          child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: <Widget>[
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        color: _kEmoji.containsKey(tile.label) ? Colors.white.withAlpha(dark ? 235 : 215) : circleColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: circleColor, width: 2),
-                      ),
-                      child: _kEmoji.containsKey(tile.label)
-                          ? Center(child: Text(_kEmoji[tile.label]!, style: const TextStyle(fontSize: 28, height: 1.2)))
-                          : Icon(tile.icon, color: iconColor, size: 26),
-                    ),
-                    if (tile.badge > 0)
-                      PositionedDirectional(
-                        top: -4,
-                        end: -4,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(color: kRed, borderRadius: BorderRadius.circular(10)),
-                          child: Text('${tile.badge}', style: const TextStyle(color: Colors.white, fontSize: 11)),
+    final List<Color> g = _kTileGradients[index % _kTileGradients.length];
+    return Opacity(
+      opacity: soon ? 0.55 : 1,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: g,
+          ),
+          boxShadow: <BoxShadow>[
+            BoxShadow(color: g[1].withAlpha(110), blurRadius: 12, offset: const Offset(0, 6)),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: tile.onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: <Widget>[
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withAlpha(40),
+                          border: Border.all(color: Colors.white.withAlpha(120), width: 1.5),
                         ),
+                        child: Icon(tile.icon, color: Colors.white, size: 27),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  tile.label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.4),
-                ),
-                if (soon)
-                  Text('جلد', style: TextStyle(fontSize: 10, color: kGold)),
-              ],
+                      if (tile.badge > 0)
+                        PositionedDirectional(
+                          top: -4,
+                          end: -4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                            decoration: BoxDecoration(color: kRed, borderRadius: BorderRadius.circular(10)),
+                            child: Text('${tile.badge}', style: const TextStyle(color: Colors.white, fontSize: 11)),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    tile.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
+                    ),
+                  ),
+                  if (soon) Text('جلد', style: TextStyle(fontSize: 10, color: kGold)),
+                ],
+              ),
             ),
           ),
         ),

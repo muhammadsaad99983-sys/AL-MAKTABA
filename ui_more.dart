@@ -63,15 +63,6 @@ class MoreTab extends StatelessWidget {
                 ),
               ),
               _Tile(
-                icon: Icons.menu_book,
-                title: 'قرآن مجید',
-                subtitle: 'قرآن کا عربی متن سورہ وار دیکھیں',
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (BuildContext _) => const QuranIndexScreen()),
-                ),
-              ),
-              _Tile(
                 icon: Icons.music_note,
                 title: 'نماز کی آواز چنیں',
                 subtitle: 'فون کی رنگ ٹون، تلاوت یا اذان میں سے کوئی بھی',

@@ -77,7 +77,7 @@ class _AdBannerState extends State<AdBanner> {
     final BannerAd? ad = _ad;
     if (!_loaded || ad == null) return const SizedBox.shrink();
     return Container(
-      color: Colors.white,
+      color: const Color(0xFF0B3D2E),
       width: double.infinity,
       height: ad.size.height.toDouble(),
       alignment: Alignment.center,
