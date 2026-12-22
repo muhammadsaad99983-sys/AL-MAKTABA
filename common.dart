@@ -13,7 +13,7 @@ bool get _dk => settings.dark;
 Color get kGreen => _dk ? const Color(0xFF4DB59A) : const Color(0xFF0B5D4B);
 Color get kBar => _dk ? const Color(0xFF0E3B31) : const Color(0xFF0B5D4B);
 Color get kDark => _dk ? const Color(0xFFE6F0EC) : const Color(0xFF073B30);
-Color get kBg => _dk ? const Color(0xFF0F1B18) : const Color(0xFFF6F4EC);
+Color get kBg => _dk ? const Color(0xFF0F1B18) : const Color(0xFFE2EFE8);
 Color get kLight => _dk ? const Color(0xFF1D3A33) : const Color(0xFFE3F1EC);
 Color get kCardBg => _dk ? const Color(0xFF172622) : const Color(0xFFFFFFFF);
 Color get kMuted => _dk ? const Color(0xFFB4C2BD) : const Color(0xFF616161);
@@ -247,6 +247,22 @@ class CategoryPicker extends StatelessWidget {
   }
 }
 
+/// Soft colourful background for each book / post card (dark mode keeps the normal card colour).
+const List<Color> kSoftCardColors = <Color>[
+  Color(0xFFFFF1B8),
+  Color(0xFFD4F4E2),
+  Color(0xFFD6E6FF),
+  Color(0xFFFFDDEA),
+  Color(0xFFE8DCFF),
+  Color(0xFFFFE0C7),
+  Color(0xFFCDF3F0),
+];
+
+Color softCardColor(String id, bool dark) {
+  if (dark) return kCardBg;
+  return kSoftCardColors[id.hashCode.abs() % kSoftCardColors.length];
+}
+
 class BookTile extends StatelessWidget {
   final Book book;
   final VoidCallback onTap;
@@ -260,13 +276,26 @@ class BookTile extends StatelessWidget {
     final String size = formatSize(book.fileSize);
     if (size.isNotEmpty) parts.add(size);
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      color: softCardColor(book.id, Theme.of(context).brightness == Brightness.dark),
+      elevation: 2,
+      shadowColor: const Color(0x33000000),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         leading: Container(
-          width: 44,
+          width: 46,
           height: 54,
-          decoration: BoxDecoration(color: kLight, borderRadius: BorderRadius.circular(8)),
-          child: Icon(Icons.picture_as_pdf, color: kGreen),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: <Color>[Color(0xFF0F766E), Color(0xFF134E4A)],
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: const Icon(Icons.picture_as_pdf, color: Colors.white),
         ),
         title: Text(
           book.title,
@@ -296,12 +325,17 @@ class PostTile extends StatelessWidget {
     if (post.number.isNotEmpty) meta.add('${tr('نمبر')} ${post.number}');
     final String preview = snippet(post.body.isNotEmpty ? post.body : post.arabic, 90);
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      color: softCardColor(post.id, Theme.of(context).brightness == Brightness.dark),
+      elevation: 2,
+      shadowColor: const Color(0x33000000),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

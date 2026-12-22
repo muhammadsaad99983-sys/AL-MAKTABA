@@ -88,12 +88,14 @@ class _MaktabaAppState extends State<MaktabaApp> with WidgetsBindingObserver {
     return ThemeData(
       useMaterial3: true,
       brightness: b,
+      splashColor: const Color(0x66E53935),
+      highlightColor: const Color(0x33E53935),
       colorScheme: ColorScheme.fromSeed(
         seedColor: const Color(0xFF0B5D4B),
         brightness: b,
         primary: dark ? const Color(0xFF4DB59A) : const Color(0xFF0B5D4B),
       ),
-      scaffoldBackgroundColor: dark ? const Color(0xFF0F1B18) : const Color(0xFFF6F4EC),
+      scaffoldBackgroundColor: dark ? const Color(0xFF0F1B18) : const Color(0xFFE2EFE8),
       cardTheme: CardThemeData(
         color: dark ? const Color(0xFF172622) : Colors.white,
         elevation: 0.5,
