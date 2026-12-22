@@ -96,18 +96,18 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             data: Theme.of(context).copyWith(
               navigationBarTheme: NavigationBarThemeData(
                 backgroundColor: const Color(0xFF0B3D2E),
-                indicatorColor: const Color(0xFFF5C518).withAlpha(60),
+                indicatorColor: const Color(0xFFC62828),
                 labelTextStyle: WidgetStateProperty.resolveWith((Set<WidgetState> st) {
                   final bool on = st.contains(WidgetState.selected);
                   return TextStyle(
                     fontSize: 12,
                     fontWeight: on ? FontWeight.bold : FontWeight.w500,
-                    color: on ? const Color(0xFFF5C518) : Colors.white70,
+                    color: on ? Colors.white : Colors.white70,
                   );
                 }),
                 iconTheme: WidgetStateProperty.resolveWith((Set<WidgetState> st) {
                   final bool on = st.contains(WidgetState.selected);
-                  return IconThemeData(color: on ? const Color(0xFFF5C518) : Colors.white70, size: 24);
+                  return IconThemeData(color: on ? Colors.white : Colors.white70, size: 24);
                 }),
               ),
             ),
@@ -205,16 +205,18 @@ class HomeTab extends StatelessWidget {
         final double w = MediaQuery.of(context).size.width;
         final int cols = w > 700 ? 5 : (w > 480 ? 4 : 3);
 
-        Widget grid(List<_Tile> tiles, {int offset = 0}) => GridView.count(
-              crossAxisCount: cols,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.92,
+        final double tileW = (w - 28 - 10.0 * (cols - 1)) / cols;
+        Widget grid(List<_Tile> tiles, {int offset = 0}) => Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              runSpacing: 10,
               children: <Widget>[
                 for (int i = 0; i < tiles.length; i++)
-                  _HomeTile(tile: tiles[i], soon: soonLabels.contains(tiles[i].label), index: offset + i),
+                  SizedBox(
+                    width: tileW,
+                    height: tileW / 0.92,
+                    child: _HomeTile(tile: tiles[i], soon: soonLabels.contains(tiles[i].label), index: offset + i),
+                  ),
               ],
             );
 
