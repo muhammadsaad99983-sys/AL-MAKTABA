@@ -961,15 +961,18 @@ fun scheduleClockTick(ctx: Context) {
 }
 
 fun startClockTicker(ctx: Context) {
-    postClock(ctx)
-    scheduleClockTick(ctx)
+    // The always-on clock notification is switched off. Only prayer-time alerts show now.
+    try {
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.cancel(CLOCK_ID)
+    } catch (e: Exception) {
+    }
 }
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
         if (intent.action == CLOCK_TICK_ACTION) {
-            postClock(ctx)
-            scheduleClockTick(ctx)
+            // The always-on clock is switched off; nothing to show.
             return
         }
         ensurePrayerChannel(ctx)
@@ -990,15 +993,15 @@ class AlarmReceiver : BroadcastReceiver() {
             val snd = if (s.isEmpty()) RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) else Uri.parse(s)
             b.setSound(snd)
         }
-        // Prayer notification goes away by itself after 10 seconds (all Android versions).
+        // Prayer notification goes away by itself after 4 seconds (all Android versions).
         // Android 8+ does it with setTimeoutAfter; older phones use a timer instead.
-        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(10000L)
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(4000L)
         val nid = (System.currentTimeMillis() % 100000).toInt()
         nm.notify(nid, b.build())
         if (Build.VERSION.SDK_INT < 26) {
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 nm.cancel(nid)
-            }, 10000L)
+            }, 4000L)
         }
     }
 }
